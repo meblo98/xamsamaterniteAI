@@ -1,0 +1,22 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+
+  ai:
+    build: .
+    ports:
+      - "8001:8001"
+    environment:
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:-change-me}
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:1b}
+      DOCUMENTS_PATH: /app/documents/validated
+    depends_on:
+      - ollama
+
+volumes:
+  ollama-data:
