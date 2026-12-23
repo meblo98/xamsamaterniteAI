@@ -46,12 +46,12 @@ ollama pull llama3.2:1b
 Puis démarrez l'API depuis ce dossier :
 
 ```bash
-export AI_INTERNAL_TOKEN='change-me'
+export AI_INTERNAL_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
 export OLLAMA_URL='http://127.0.0.1:11434'
 export OLLAMA_MODEL='llama3.2:1b'
 export DOCUMENTS_PATH="$PWD/documents/validated"
 
-uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
+uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload
 ```
 
 La documentation interactive est disponible sur
@@ -61,14 +61,21 @@ La documentation interactive est disponible sur
 
 | Variable | Défaut | Description |
 | --- | --- | --- |
-| `AI_INTERNAL_TOKEN` | vide | Jeton attendu dans `X-AI-TOKEN` |
+| `AI_INTERNAL_TOKEN` | vide | Jeton aléatoire attendu dans `X-AI-TOKEN` |
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | URL de l'API Ollama |
 | `OLLAMA_MODEL` | `llama3.2:1b` | Modèle Ollama utilisé |
+| `OLLAMA_TIMEOUT_SECONDS` | `30` | Délai maximal Ollama, borné entre 1 et 60 secondes |
 | `DOCUMENTS_PATH` | `/app/documents/validated` | Répertoire des documents `.md`/`.txt` |
 
 Le fichier `.env.example` est prévu pour Docker Compose. Les variables ne sont
 pas chargées automatiquement par FastAPI : utilisez `export`, un gestionnaire
 de processus ou une configuration de conteneur.
+
+Le service possède des tests synthétiques sans appel à Ollama :
+
+```bash
+python3.12 -m unittest discover -s tests
+```
 
 ## Démarrage avec Docker Compose
 
@@ -79,6 +86,11 @@ docker compose exec ollama ollama pull llama3.2:1b
 
 Le service IA écoute sur `http://127.0.0.1:8001` et Ollama sur
 `http://127.0.0.1:11434`.
+
+Compose publie encore le port IA `8001` sur toutes les interfaces pour que le
+Compose backend puisse l’atteindre via `host.docker.internal`. Chaque appel
+`/chat` exige `AI_INTERNAL_TOKEN`; avant un staging, placez backend et IA sur
+un réseau privé et retirez toute exposition Internet directe.
 
 Pour utiliser un autre jeton ou modèle :
 
@@ -92,7 +104,7 @@ AI_INTERNAL_TOKEN='un-secret-fort' OLLAMA_MODEL='llama3.2:1b' \
 ```bash
 curl -X POST http://127.0.0.1:8001/chat \
   -H 'Content-Type: application/json' \
-  -H 'X-AI-TOKEN: change-me' \
+  -H "X-AI-TOKEN: $AI_INTERNAL_TOKEN" \
   -d '{
     "message": "Comment prévenir le paludisme ?",
     "language": "fr",
@@ -116,11 +128,15 @@ requirements.txt
 
 ## Sécurité et données
 
-- Configurez toujours un `AI_INTERNAL_TOKEN` non vide et différent de la valeur
-  d'exemple.
+- Configurez toujours un `AI_INTERNAL_TOKEN` non vide et aléatoire. Compose
+  refuse de démarrer si cette variable n'est pas définie.
 - Ne transmettez pas de données médicales sensibles au modèle sans une politique
   de conservation et de protection adaptée.
 - La recherche locale est simple et lexicale ; elle ne constitue pas un moteur
   vectoriel ou une source de vérité médicale.
 - `conversation_id` est accepté par l'API mais n'est pas utilisé pour persister
   une conversation côté serveur.
+
+Les règles de contribution sont dans [`CONTRIBUTING.md`](CONTRIBUTING.md). La
+documentation transversale est dans `../xamsamaterniteBack/docs/` lorsque les
+trois dépôts sont clonés côte à côte.
