@@ -11,7 +11,7 @@ services:
     ports:
       - "8001:8001"
     environment:
-      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:-change-me}
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:?Set a strong AI_INTERNAL_TOKEN before starting the AI service}
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:1b}
       DOCUMENTS_PATH: /app/documents/validated

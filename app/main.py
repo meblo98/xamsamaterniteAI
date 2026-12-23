@@ -31,7 +31,8 @@ SYSTEM_PROMPT = (
     "Tu ne poses jamais de diagnostic définitif, tu ne prescris aucun médicament "
     "et tu ne modifies aucun traitement. Tu proposes des informations préventives "
     "et encourages la consultation d'un professionnel. Quand une situation semble "
-    "urgente, tu recommandes immédiatement les urgences ou le 15/112. "
+    "urgente, tu recommandes immédiatement de contacter les services d'urgence "
+    "locaux ou de se rendre à la structure de santé la plus proche. "
     "Réponds dans la langue demandée, simplement et avec prudence."
 )
 
@@ -50,7 +51,12 @@ class ChatRequest(BaseModel):
 
 
 def verify_token(x_ai_token: Optional[str]) -> None:
-    if not AI_INTERNAL_TOKEN or x_ai_token != AI_INTERNAL_TOKEN:
+    configured_token = AI_INTERNAL_TOKEN.strip()
+    if (
+        not configured_token
+        or configured_token.lower() in {"change-me", "replace-me"}
+        or x_ai_token != configured_token
+    ):
         raise HTTPException(status_code=401, detail="Invalid internal token")
 
 
@@ -78,8 +84,8 @@ async def chat(
         return {
             "answer": (
                 "Cette situation peut nécessiter une prise en charge urgente. "
-                "Appelez immédiatement les services d'urgence (15 ou 112) ou "
-                "rendez-vous au centre de santé le plus proche. Ne restez pas seul."
+                "Contactez immédiatement les services d'urgence locaux ou "
+                "rendez-vous à la structure de santé la plus proche. Ne restez pas seul."
             ),
             "urgency": "urgent",
             "sources": [],

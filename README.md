@@ -46,7 +46,7 @@ ollama pull llama3.2:1b
 Puis démarrez l'API depuis ce dossier :
 
 ```bash
-export AI_INTERNAL_TOKEN='change-me'
+export AI_INTERNAL_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
 export OLLAMA_URL='http://127.0.0.1:11434'
 export OLLAMA_MODEL='llama3.2:1b'
 export DOCUMENTS_PATH="$PWD/documents/validated"
@@ -61,7 +61,7 @@ La documentation interactive est disponible sur
 
 | Variable | Défaut | Description |
 | --- | --- | --- |
-| `AI_INTERNAL_TOKEN` | vide | Jeton attendu dans `X-AI-TOKEN` |
+| `AI_INTERNAL_TOKEN` | vide | Jeton aléatoire attendu dans `X-AI-TOKEN` |
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | URL de l'API Ollama |
 | `OLLAMA_MODEL` | `llama3.2:1b` | Modèle Ollama utilisé |
 | `DOCUMENTS_PATH` | `/app/documents/validated` | Répertoire des documents `.md`/`.txt` |
@@ -92,7 +92,7 @@ AI_INTERNAL_TOKEN='un-secret-fort' OLLAMA_MODEL='llama3.2:1b' \
 ```bash
 curl -X POST http://127.0.0.1:8001/chat \
   -H 'Content-Type: application/json' \
-  -H 'X-AI-TOKEN: change-me' \
+  -H "X-AI-TOKEN: $AI_INTERNAL_TOKEN" \
   -d '{
     "message": "Comment prévenir le paludisme ?",
     "language": "fr",
@@ -116,8 +116,8 @@ requirements.txt
 
 ## Sécurité et données
 
-- Configurez toujours un `AI_INTERNAL_TOKEN` non vide et différent de la valeur
-  d'exemple.
+- Configurez toujours un `AI_INTERNAL_TOKEN` non vide et aléatoire. Compose
+  refuse de démarrer si cette variable n'est pas définie.
 - Ne transmettez pas de données médicales sensibles au modèle sans une politique
   de conservation et de protection adaptée.
 - La recherche locale est simple et lexicale ; elle ne constitue pas un moteur
