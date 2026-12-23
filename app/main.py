@@ -15,6 +15,10 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:1b")
 AI_INTERNAL_TOKEN = os.getenv("AI_INTERNAL_TOKEN", "")
 DOCUMENTS_PATH = os.getenv("DOCUMENTS_PATH", "/app/documents/validated")
+try:
+    OLLAMA_TIMEOUT_SECONDS = max(1.0, min(60.0, float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "30"))))
+except ValueError:
+    OLLAMA_TIMEOUT_SECONDS = 30.0
 
 retriever = DocumentRetriever(DOCUMENTS_PATH)
 
@@ -119,7 +123,7 @@ async def chat(
     }
 
     try:
-        async with httpx.AsyncClient(timeout=30) as client:
+        async with httpx.AsyncClient(timeout=OLLAMA_TIMEOUT_SECONDS) as client:
             response = await client.post(f"{OLLAMA_URL}/api/chat", json=payload)
             response.raise_for_status()
             result = response.json()

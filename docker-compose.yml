@@ -2,7 +2,7 @@ services:
   ollama:
     image: ollama/ollama:latest
     ports:
-      - "11434:11434"
+      - "127.0.0.1:11434:11434"
     volumes:
       - ollama-data:/root/.ollama
 
@@ -14,6 +14,7 @@ services:
       AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:?Set a strong AI_INTERNAL_TOKEN before starting the AI service}
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:1b}
+      OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-30}
       DOCUMENTS_PATH: /app/documents/validated
     depends_on:
       - ollama

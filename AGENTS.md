@@ -15,3 +15,7 @@
   professionnelle documentée.
 - Utiliser des données synthétiques pour les tests. Ajouter une dépendance de
   test seulement avec justification et versionnement explicite.
+- Exécuter les tests standard avec `python3.12 -m unittest discover -s tests`;
+  ne pas exiger Ollama pour les tests unitaires.
+- Mettre à jour `CONTRIBUTING.md` et la documentation transversale si une
+  variable ou une commande de développement change.
